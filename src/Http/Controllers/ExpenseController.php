@@ -41,7 +41,27 @@ class ExpenseController extends Controller
     {
         $this->authorize('ac_expense.add');
 
-        return view('acc-sfl::admin.expenses.create', $this->formOptions());
+        $options = $this->formOptions();
+
+        return view('acc-sfl::admin.expenses.create', $options + ['last' => $this->lastChoices($options)]);
+    }
+
+    /**
+     * Branch, account and payment method of the user's last expense — Add Expense starts with them
+     * (most expenses repeat them). Each only while it is still in the form's list (active, visible to
+     * the user); nothing for a user with no expense yet.
+     */
+    private function lastChoices(array $options): array
+    {
+        $last = AcExpense::query()->where('created_by', auth()->id())->latest('id')
+            ->first(['branch_id', 'account_id', 'payment_method_id']);
+        $keep = fn ($id, $list) => $id && $list->contains('id', $id) ? (int) $id : null;
+
+        return [
+            'branch_id' => $keep($last?->branch_id, $options['branches']),
+            'account_id' => $keep($last?->account_id, $options['accounts']),
+            'payment_method_id' => $keep($last?->payment_method_id, $options['paymentMethods']),
+        ];
     }
 
     public function edit(AcExpense $expense): View

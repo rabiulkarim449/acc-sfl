@@ -31,7 +31,7 @@
                         <select name="branch_id" class="form-control" required>
                             <option value="">-- Select --</option>
                             @foreach($branches as $branch)
-                            <option value="{{ $branch->id }}" @selected($branches->count() === 1)>{{ $branch->name }}</option>
+                            <option value="{{ $branch->id }}" @selected($branches->count() === 1 || (string) old('branch_id', $last['branch_id']) === (string) $branch->id)>{{ $branch->name }}</option>
                             @endforeach
                         </select>
                     </div>
@@ -40,7 +40,7 @@
                         <select name="account_id" id="expenseAccount" class="form-control" required @disabled($accounts->count() === 1)>
                             <option value="">-- Select --</option>
                             @foreach($accounts as $account)
-                            <option value="{{ $account->id }}" @selected($accounts->count() === 1)>{{ $account->name }}</option>
+                            <option value="{{ $account->id }}" @selected($accounts->count() === 1 || (string) old('account_id', $last['account_id']) === (string) $account->id)>{{ $account->name }}</option>
                             @endforeach
                         </select>
                         @if($accounts->count() === 1)
@@ -52,7 +52,7 @@
                         <select name="payment_method_id" class="form-control" required>
                             <option value="">-- Select --</option>
                             @foreach($paymentMethods as $method)
-                            <option value="{{ $method->id }}">{{ $method->name }}</option>
+                            <option value="{{ $method->id }}" @selected((string) old('payment_method_id', $last['payment_method_id']) === (string) $method->id)>{{ $method->name }}</option>
                             @endforeach
                         </select>
                     </div>
